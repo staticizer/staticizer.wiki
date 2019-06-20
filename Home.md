@@ -1,5 +1,3 @@
-# Staticizer Wiki
-
 ## Contents
 
 ### Guide
