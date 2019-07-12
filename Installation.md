@@ -1,20 +1,14 @@
-## Install Package
+## Install the Package
 
-If you use npm:
+Add a `staticizer` module to your project using npm:
 
 ```bash
 npm install --save staticizer
 ```
 
-If you use yarn:
+## Add NPM Scripts
 
-```bash
-yarn add staticizer
-```
-
-## Add Npm Scripts
-
-You can add the following scripts to your `package.json` to simplify your workflow:
+Add the following entries to the `scripts` section of your `package.json`:
 
 ```json
 {
@@ -25,6 +19,8 @@ You can add the following scripts to your `package.json` to simplify your workfl
 }
 ```
 
----
+For now you can use `npm run build` to pack up all your site into `dist/` directory under your project root. The second option is to run `npm run dev` to start the webpack-dev-server (at localhost:8080 by default) that will serve your site. Live reload will be available if configured via `staticizer.config.js`.
 
-Next: Getting Started
+Try to run `npm run dev` for now. Navigate to localhost:8080 and you will see the "Hello, Staticizer!" message that comes from your `src/pages/index.hbs` file. You can inspect page source code to find out exactly how it was rendered.
+
+So now, after launching a simple demo, let's start with [main concepts](https://github.com/staticizer/staticizer/wiki/Concepts) of staticizer.
