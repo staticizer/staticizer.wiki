@@ -2,8 +2,8 @@
 
 ### Guide
 
-- [Installation](https://github.com/staticizer/staticizer/wiki/Installation)
 - [Getting Started](https://github.com/staticizer/staticizer/wiki/Getting-Started)
+- [Installation](https://github.com/staticizer/staticizer/wiki/Installation)
 - [Concepts](https://github.com/staticizer/staticizer/wiki/Concepts)
 - [Pages and Layouts](https://github.com/staticizer/staticizer/wiki/Pages-and-Layouts)
 - [Using Helpers](https://github.com/staticizer/staticizer/wiki/Using-Helpers)
