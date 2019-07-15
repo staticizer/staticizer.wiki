@@ -8,7 +8,9 @@ Here is an example of how a helper is called from Handlebars template:
 {{set_title "My Page"}}
 ```
 
-In this example, we call a helper named `set_title` with a single argument that is a string literal `"My Page"`. The `set_title` helper is one of builtin helpers of staticizer itself. It modifies the variable `meta.title` of page data object, that is usually used by layouts to render webpage title. There are also some other useful helpers that come with staticizer.
+In this example, we call a helper named `set_title` with a single argument that is a string literal `"My Page"`. You can pass a helper either a string literal, or a number literal, or a `true`/`false`, or a variable of a page data object. Object and array literals are not available, but you will see later how it can be fixed.
+
+The `set_title` helper is one of builtin helpers of staticizer itself. It modifies the variable `meta.title` of page data object, that is usually used by layouts to render webpage title. There are also some other useful helpers that come with staticizer.
 
 ## Builtin Helpers
 
@@ -46,6 +48,80 @@ And we need to render that `meta.keywords` array in a way that is used in `<meta
 
 As you can see, this helper accepts two arguments: the first is an array of strings that we need to join, and the second is a separator string. The latter can also be omitted, that will result in usage of default `','` string for joining. Indeed, this helper directly calls `.join` method on its first argument and feeds it with the second one, returning the result.
 
+### `json`
+
+This helper is a way to call `JSON.stringify` inside a template. It accepts the only argument - a value to stringify.
+
+### `array`
+
+This helper allows to create an array literal inside the template (it's not possible otherwise). It accepts an infinite number of arguments that are converted into resulting array.
+
+Obviously there is no sense in returning an array into a template. The result of `array` helper is meant to be passed to another helper. Here is an example of how Handlebars allows to do this:
+
+```handlebars
+{{json (array "a" "b" "c")}}
+```
+
+The equal record for this in pure JS is `JSON.stringify(['a', 'b', 'c'])`. So this snippet will output `["a","b","c"]`.
+
 ## Keyword Arguments
 
+Keyword arguments for helpers is another Handlebars feature. It allows to pass arguments bound with their names, so their order will not matter. Here is an example of how they can be used with `join` helper described above:
+
+```handlebars
+{{join arr=meta.keywords sep=","}}
+{{join sep="," arr=meta.keywords}} {{!-- this renders into the same --}}
+```
+
+The `join` helper can accept its arguments also in this keyword manner, `arr` for the array and `sep` for the separator. But there are some helpers that accept some of their arguments (or all of them) only as keyword arguments.
+
+### `object`
+
+An example of such a helper is the `object` helper that acts similar as the `array` helper but for objects. Take a look at the following example:
+
+```handlebars
+{{json (object text="Text" n=5)}}
+```
+
+This will render a value `{"text":"Text","n":5}`.
+
+**Hint**: You also can obtain arbitrary deep nested structures with these two helpers using the same trick with parentheses, e.g. `{{json (object a=(array 1 2 (object b=3 c=4)) d=false)}}`.
+
 ## Writing a Helper
+
+There are some handy builtin helpers that come with staticizer, but under some circumstances you will find that they are not enough. Staticizer allows you to write your own helpers and automatically registers them for you. All you need to do is to place a JS file under `src/helpers` directory.
+
+Let's consider an example of portfolio website we covered in [previous section](https://github.com/staticizer/staticizer/wiki/Pages-and-Layouts#pages). Imagine that we have an array of objects that describe our portfolio items, like this:
+
+```js
+{
+    portfolio: [
+        { id: 1, title: 'Item #1', description: '...' },
+        { id: 2, title: 'Item #2', description: '...' }
+    ]
+}
+```
+
+Also let's assume that this object is a part of our page data object. And at some point we find that we need to retrieve a portfolio item by its `id` value to render specific item at page `/portfolio/1`. This is the place when we need to write our own helper.
+
+To begin with, let's create a file `src/helpers/find_portfolio_item.js`. It's name will become the name for our helper. This file will contain the only function that should be exported as a default. It can be defined as follows:
+
+```js
+module.exports = function find_portfolio_item(...args) {
+    const options = args.pop();
+    const { id } = options.hash; // keyword argument id
+    const { portfolio } = options.data.root; // access our page data object
+    return portfolio.find(item => item.id === id); // find portfolio item by id and return it
+}
+```
+
+In the function body, we retrieve an `id` keyword argument and `portfolio` array from our page data object, perform the search and just return the result. Now we can use the helper like this:
+
+```handlebars
+{{#with (find_portfolio_item id=1)}}
+  <h2>{{title}}</h2>
+  <p>{{description}}</p>
+{{/with}}
+```
+
+The `with` here is another Handlebars feature (actually, its a Handlebars builtin helper). You can read more about it [in official docs](http://handlebarsjs.com/builtin_helpers.html#with).
