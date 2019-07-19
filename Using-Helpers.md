@@ -87,6 +87,8 @@ This will render a value `{"text":"Text","n":5}`.
 
 **Hint**: You also can obtain arbitrary deep nested structures with these two helpers using the same trick with parentheses, e.g. `{{json (object a=(array 1 2 (object b=3 c=4)) d=false)}}`.
 
+You can find a full list of builtin helpers in [the corresponding API section](https://github.com/staticizer/staticizer/wiki/Built-In-Helpers).
+
 ## Writing a Helper
 
 There are some handy builtin helpers that come with staticizer, but under some circumstances you will find that they are not enough. Staticizer allows you to write your own helpers and automatically registers them for you. All you need to do is to place a JS file under `src/helpers` directory.
@@ -124,4 +126,8 @@ In the function body, we retrieve an `id` keyword argument and `portfolio` array
 {{/with}}
 ```
 
-The `with` here is another Handlebars feature (actually, its a Handlebars builtin helper). You can read more about it [in official docs](http://handlebarsjs.com/builtin_helpers.html#with).
+The `with` here is another Handlebars feature (actually, it's a Handlebars builtin helper). You can read more about it [in official docs](http://handlebarsjs.com/builtin_helpers.html#with).
+
+---
+
+Next part of the guide covers how to use some builtin helpers to [bundle assets](https://github.com/staticizer/staticizer/wiki/Bundling-Assets) with webpack.
